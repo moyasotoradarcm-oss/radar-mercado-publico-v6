@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: #020617; /* slate-950 exacto de Google AI Studio App.tsx */
+  color: #f1f5f9; /* slate-100 */
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tarjetas oscuras secundarias estilo slate-900 de Google AI Studio */
+.radar-box {
+  border-radius: 1rem;
+  border: 1px solid #1e293b;
+  background-color: #0f172a;
+  box-shadow: 0 10px 25px -12px rgba(2, 6, 23, 0.7);
+}
+
+.tornasol-card {
+  border-radius: 1rem;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: linear-gradient(90deg, #0f172a 0%, #172554 50%, #0f172a 100%);
+  box-shadow: 0 14px 30px -15px rgba(2, 6, 23, 0.85);
+}
+
+/* Tarjetas blancas elevadas estilo DashboardView / LicitacionesRadarView de Google AI Studio */
+.white-sheet {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-radius: 1rem;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 8px 24px -14px rgba(2, 6, 23, 0.35);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

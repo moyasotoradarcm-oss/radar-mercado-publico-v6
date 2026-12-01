@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+__MACOSX/
+APP V4/
+APP V5/
+APP V6/
+versiones-mac/
