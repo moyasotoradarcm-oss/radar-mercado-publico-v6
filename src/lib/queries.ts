@@ -19,6 +19,7 @@ import {
   normalizeText,
 } from "@/lib/domain";
 import {
+  clasificarCodigoMP,
   consultarCodigoExternoMP,
   generarBasesMarkdownOficial,
 } from "@/lib/mercado-publico";
@@ -75,7 +76,22 @@ export async function asegurarProcesoPorCodigo(codigoInput: string) {
     .from(procesosMp)
     .where(eq(procesosMp.codigo, codigo));
 
-  if (existing) return existing;
+  if (existing) {
+    const { tipo, subtipo } = clasificarCodigoMP(codigo);
+    if (existing.tipo !== tipo || existing.subtipo !== subtipo) {
+      const [corrige] = await db
+        .update(procesosMp)
+        .set({
+          tipo,
+          subtipo,
+          urlMercadoPublico: buildMercadoPublicoUrl(existing.codigo, tipo),
+        })
+        .where(eq(procesosMp.codigo, codigo))
+        .returning();
+      return corrige ?? existing;
+    }
+    return existing;
+  }
 
   const externo = await consultarCodigoExternoMP(codigo);
   const generated = generarBasesMarkdownOficial(externo);

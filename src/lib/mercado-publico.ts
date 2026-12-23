@@ -322,6 +322,22 @@ Descripción: ${p.descripcion}`;
   return baseStructured;
 }
 
+export function clasificarCodigoMP(codigoRaw: string) {
+  const codigo = codigoRaw.trim().toUpperCase();
+  // Cierre clásico: subtipo + 2 dígitos de año (LP26, CA25, COT26, CM25)
+  const cerrado = codigo.match(/-([A-Z]{2,4})(\d{2})$/);
+  // Clave de 4 letras al final (ej: 5802363-0034OVGQ) = cotización sobre convenio marco
+  const claveCm = codigo.match(/-[A-Z]{4}$/);
+  const subtipo = cerrado?.[1] ?? (claveCm ? "CM" : "LP");
+  const tipo =
+    subtipo === "CA" || subtipo === "COT"
+      ? "compra_agil"
+      : subtipo === "CM"
+        ? "convenio_marco"
+        : "licitacion";
+  return { tipo, subtipo };
+}
+
 export async function consultarCodigoExternoMP(codigoRaw: string): Promise<{
   codigo: string;
   nombre: string;
@@ -341,14 +357,7 @@ export async function consultarCodigoExternoMP(codigoRaw: string): Promise<{
   rubros: string;
 }> {
   const codigo = codigoRaw.trim().toUpperCase();
-  const suffixMatch = codigo.match(/-([A-Z]{2,4})(\d{2})$/);
-  const subtipo = suffixMatch?.[1] ?? "LP";
-  const tipo =
-    subtipo === "CA" || subtipo === "COT"
-      ? "compra_agil"
-      : subtipo === "CM"
-        ? "convenio_marco"
-        : "licitacion";
+  const { tipo, subtipo } = clasificarCodigoMP(codigo);
 
   // Intento 1: Ticket oficial de Mercado Público si existe en entorno
   const ticket = process.env.MERCADO_PUBLICO_TICKET;
