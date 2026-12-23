@@ -326,16 +326,22 @@ export function clasificarCodigoMP(codigoRaw: string) {
   const codigo = codigoRaw.trim().toUpperCase();
   // Cierre clásico: subtipo + 2 dígitos de año (LP26, CA25, COT26, CM25)
   const cerrado = codigo.match(/-([A-Z]{2,4})(\d{2})$/);
-  // Clave de 4 letras al final (ej: 5802363-0034OVGQ) = cotización sobre convenio marco
-  const claveCm = codigo.match(/-[A-Z]{4}$/);
-  const subtipo = cerrado?.[1] ?? (claveCm ? "CM" : "LP");
-  const tipo =
-    subtipo === "CA" || subtipo === "COT"
-      ? "compra_agil"
-      : subtipo === "CM"
-        ? "convenio_marco"
-        : "licitacion";
-  return { tipo, subtipo };
+  if (cerrado) {
+    const subtipo = cerrado[1];
+    const tipo =
+      subtipo === "CA" || subtipo === "COT"
+        ? "compra_agil"
+        : subtipo === "CM"
+          ? "convenio_marco"
+          : "licitacion";
+    return { tipo, subtipo };
+  }
+  // Sin cierre de año: termina en clave de 4 letras (ej: 5802363-0034OVGQ)
+  // = cotización sobre convenio marco. El final es <4 dígitos><4 letras>.
+  const cotizacionCm = /[A-Z]{4}$/.test(codigo);
+  return cotizacionCm
+    ? { tipo: "convenio_marco", subtipo: "CM" }
+    : { tipo: "licitacion", subtipo: "LP" };
 }
 
 export async function consultarCodigoExternoMP(codigoRaw: string): Promise<{
