@@ -15,6 +15,9 @@ export const pool =
   globalForDb.__arenaNextJsPostgresqlPool ??
   new Pool({
     connectionString: databaseUrl,
+    // Pool chico: en Vercel cada instancia serverless levanta su propio pool y
+    // Neon tiene pocas conexiones por proyecto.
+    max: 2,
   });
 
 if (process.env.NODE_ENV !== "production") {
