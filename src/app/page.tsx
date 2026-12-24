@@ -12,6 +12,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Cloud,
   Download,
   ExternalLink,
   FileText,
@@ -21,6 +22,7 @@ import {
   Square,
   Table,
   TrendingUp,
+  Zap,
 } from "lucide-react";
 import { apiFetch, errorMessage } from "@/lib/client";
 import {
@@ -98,6 +100,20 @@ export default function HomePage() {
   const [respaldandoHora, setRespaldandoHora] = useState(false);
   const [descargandoV6, setDescargandoV6] = useState(false);
 
+  // Ciclo Local / Estado Nube
+  const [ejecutandoCicloLocal, setEjecutandoCicloLocal] = useState(false);
+  const [consultaEstadoNube, setConsultaEstadoNube] = useState(false);
+  const [estadoCiclo, setEstadoCiclo] = useState<{
+    modoActivo: "local" | "nube" | null;
+    ultimoCiclo: {
+      origen: string;
+      ejecutadoEn: string;
+      etiqueta: string;
+    } | null;
+    estadoNube: string;
+    detalleNube: string;
+  } | null>(null);
+
   const loadAll = useCallback(async () => {
     try {
       const [statsRes, oppRes] = await Promise.all([
@@ -166,6 +182,61 @@ export default function HomePage() {
     }, 30000);
     return () => window.clearInterval(tick);
   }, [ultimoRespaldo, ejecutarRespaldoVersion]);
+
+  const cargarEstadoCiclo = useCallback(async () => {
+    setConsultaEstadoNube(true);
+    try {
+      const res = await apiFetch<{
+        ok: boolean;
+        estadoCiclo: {
+          modoActivo: "local" | "nube" | null;
+          ultimoCiclo: {
+            origen: string;
+            modo: "local" | "nube";
+            ejecutadoEn: string;
+            etiqueta: string;
+          } | null;
+          estadoNube: string;
+          detalleNube: string;
+        };
+      }>("/api/estado-ciclo");
+      const c = res.estadoCiclo;
+      setEstadoCiclo({
+        modoActivo: c.modoActivo,
+        ultimoCiclo: c.ultimoCiclo,
+        estadoNube: c.estadoNube,
+        detalleNube: c.detalleNube,
+      });
+    } catch (err) {
+      push(`No se pudo leer el estado del ciclo: ${errorMessage(err)}`, "error");
+    } finally {
+      setConsultaEstadoNube(false);
+    }
+  }, [push]);
+
+  const ejecutarCicloLocal = useCallback(async () => {
+    setEjecutandoCicloLocal(true);
+    try {
+      await apiFetch("/api/robots", {
+        method: "POST",
+        body: JSON.stringify({ accion: "ejecutar_ciclo_horario" }),
+      });
+      await cargarEstadoCiclo();
+      push("Ciclo local ejecutado. Se procesaron alertas y se actualizaron los estados.");
+    } catch (err) {
+      push(`No se pudo forzar el ciclo local: ${errorMessage(err)}`, "error");
+    } finally {
+      setEjecutandoCicloLocal(false);
+    }
+  }, [cargarEstadoCiclo, push]);
+
+  const verEstadoNube = useCallback(async () => {
+    await cargarEstadoCiclo();
+  }, [cargarEstadoCiclo]);
+
+  useEffect(() => {
+    void cargarEstadoCiclo();
+  }, [cargarEstadoCiclo]);
 
   async function descargarVersionV6Mac() {
     setDescargandoV6(true);
@@ -484,8 +555,60 @@ export default function HomePage() {
             <Download className="h-3 w-3" />
             <span>{descargandoV6 ? "Generando…" : "Descargar V6 Mac (.zip)"}</span>
           </button>
+          <span className="mx-1 h-4 w-px bg-slate-700" />
+          <button
+            type="button"
+            onClick={() => void ejecutarCicloLocal()}
+            disabled={ejecutandoCicloLocal}
+            title="Forzar un ciclo de procesamiento ahora en esta máquina (dev local)"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#34A853] px-3 py-1 font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+          >
+            <Zap className={`h-3 w-3 ${ejecutandoCicloLocal ? "animate-pulse" : ""}`} />
+            <span>{ejecutandoCicloLocal ? "Procesando…" : "Ciclo Local"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void verEstadoNube()}
+            disabled={consultaEstadoNube}
+            title="Leer qué ciclo corrió en la nube (Vercel) sobre la base compartida"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#A142F4] px-3 py-1 font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+          >
+            <Cloud className="h-3 w-3" />
+            <span>{consultaEstadoNube ? "Consultando…" : "Estado Nube"}</span>
+          </button>
         </div>
       </div>
+
+      {/* ESTADO DEL ÚLTIMO CICLO (LOCAL / NUBE) */}
+      {estadoCiclo && (
+        <div className="flex flex-col gap-1 rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                estadoCiclo.modoActivo === "nube"
+                  ? "bg-[#A142F4]/20 text-[#E1B0FF]"
+                  : "bg-[#34A853]/20 text-[#8FE0B0]"
+              }`}
+            >
+              {estadoCiclo.modoActivo === "nube" ? "Último ciclo: NUBE" : "Último ciclo: LOCAL"}
+            </span>
+            {estadoCiclo.ultimoCiclo ? (
+              <span>
+                {estadoCiclo.ultimoCiclo.etiqueta} ·{" "}
+                {new Date(estadoCiclo.ultimoCiclo.ejecutadoEn).toLocaleString("es-CL", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+            ) : (
+              <span>Aún no hay ciclos registrados en memoria.</span>
+            )}
+          </div>
+          <div className="text-[11px] text-slate-400 sm:max-w-[45%] sm:text-right">{estadoCiclo.detalleNube}</div>
+        </div>
+      )}
 
       {/* 1. VENTANA DEL BUSCADOR AL INICIO + SET DE PALABRAS CON PALOMA (✓) + SECTOR GOBIERNO + INDEXADOR IA */}
       <section className={`rounded-2xl bg-white p-5 text-slate-900 shadow-lg ${buscadorBorderColor}`}>

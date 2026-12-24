@@ -17,6 +17,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { syncAppV4Snapshot } from "@/lib/backup-v4";
 
 export type ResultadoProcesamientoHorario = {
+  origen: string;
   ejecutadoEn: string;
   proximaEjecucionEn: string;
   duracionMs: number;
@@ -231,6 +232,12 @@ export async function ejecutarCicloProcesamientoHorario(
             ? `${cierresActualizados} proceso(s) actualizados a Cerrada por cumplimiento de plazo.`
             : "Estados de vigencia al día (sin cierres vencidos pendientes).",
       },
+      {
+        modulo: "origen_ciclo",
+        estado: "ok",
+        cantidad: 1,
+        detalle: `Ciclo ejecutado desde: ${origen}.`,
+      },
     ]);
 
     // 4. Respaldo físico V6
@@ -268,6 +275,7 @@ export async function ejecutarCicloProcesamientoHorario(
     }
 
     const resumen: ResultadoProcesamientoHorario = {
+      origen,
       ejecutadoEn: ahora.toISOString(),
       proximaEjecucionEn: proxima.toISOString(),
       duracionMs,
