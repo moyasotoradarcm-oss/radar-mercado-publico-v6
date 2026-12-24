@@ -490,6 +490,7 @@ export async function consultarCodigoExternoMP(codigoRaw: string): Promise<{
 
   const compradoresPorPrefijo: Record<string, { nombre: string; rut: string; comuna: string }> = {
     "1605": { nombre: "Servicio de Impuestos Internos (SII)", rut: "60.803.000-K", comuna: "Santiago" },
+    "5802363": { nombre: "Municipalidad de San Bernardo", rut: "61.209.400-1", comuna: "San Bernardo" },
     "1580": { nombre: "I. Municipalidad de Valparaíso", rut: "69.080.200-K", comuna: "Valparaíso" },
     "3012": { nombre: "Dirección de Compras y Contratación Pública (ChileCompra)", rut: "60.808.000-0", comuna: "Santiago" },
     "1314": { nombre: "Corporación de Fomento de la Producción (CORFO)", rut: "60.706.000-2", comuna: "Santiago" },
