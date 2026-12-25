@@ -11,6 +11,7 @@ import {
   diasHastaCierre,
   formatClp,
   formatFechaCl,
+  montoMultiMoneda,
   tipoBadgeStyle,
   type AnalisisCincoBloques,
 } from "@/lib/domain";
@@ -65,6 +66,7 @@ export default function FichaProcesoPage() {
 
   const badge = tipoBadgeStyle(proceso.tipo);
   const cierre = diasHastaCierre(proceso.fechaCierre);
+  const multimoneda = montoMultiMoneda(proceso.monto, proceso.moneda);
   const urlOficialMp =
     proceso.urlMercadoPublico ?? buildMercadoPublicoUrl(proceso.codigo, proceso.tipo);
 
@@ -185,7 +187,22 @@ export default function FichaProcesoPage() {
         </span>
         <span className="whitespace-nowrap">
           <strong className="text-slate-300">Monto</strong>{" "}
-          <span className="font-bold text-white">{formatClp(proceso.monto, proceso.moneda)}</span>
+          <span className="font-bold text-white">{multimoneda.original}</span>
+          {(multimoneda.uf && multimoneda.uf !== multimoneda.original) ||
+          (multimoneda.clp && multimoneda.clp !== multimoneda.original) ||
+          (multimoneda.usd && multimoneda.usd !== multimoneda.original) ? (
+            <span className="ml-2 text-xs text-slate-400">
+              (
+              {[
+                multimoneda.uf !== multimoneda.original ? multimoneda.uf : null,
+                multimoneda.clp !== multimoneda.original ? multimoneda.clp : null,
+                multimoneda.usd !== multimoneda.original ? multimoneda.usd : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              )
+            </span>
+            ) : null}
         </span>
         <span className="whitespace-nowrap">
           <strong className="text-slate-300">Publicación</strong>{" "}

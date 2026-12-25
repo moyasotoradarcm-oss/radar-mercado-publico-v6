@@ -402,6 +402,53 @@ export function clpAUfTexto(montoClp: number, valorUfClp = 38450): string {
   return `${uf.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} UF`;
 }
 
+export const TASA_UF_CLP = 38450;
+export const TASA_USD_CLP = 950;
+
+export type MontoMultiMoneda = {
+  original: string;
+  uf: string | null;
+  clp: string | null;
+  usd: string | null;
+};
+
+export function montoMultiMoneda(
+  monto: number,
+  moneda: string,
+  valorUfClp = TASA_UF_CLP,
+  valorUsdClp = TASA_USD_CLP,
+): MontoMultiMoneda {
+  const safe = Number.isFinite(monto) ? monto : 0;
+  const original = formatClp(safe, moneda);
+  const tasaUf = valorUfClp > 0 ? valorUfClp : TASA_UF_CLP;
+  const tasaUsd = valorUsdClp > 0 ? valorUsdClp : TASA_USD_CLP;
+
+  if (moneda === "UF") {
+    const clp = safe * tasaUf;
+    return {
+      original,
+      uf: original,
+      clp: formatClp(clp),
+      usd: formatClp(clp / tasaUsd, "USD"),
+    };
+  }
+  if (moneda === "USD") {
+    const clp = safe * tasaUsd;
+    return {
+      original,
+      uf: formatClp(clp / tasaUf, "UF"),
+      clp: formatClp(clp),
+      usd: original,
+    };
+  }
+  return {
+    original,
+    uf: formatClp(safe / tasaUf, "UF"),
+    clp: original,
+    usd: formatClp(safe / tasaUsd, "USD"),
+  };
+}
+
 export function formatFechaCl(iso: string | Date | null | undefined): string {
   if (!iso) return "—";
   const d = typeof iso === "string" ? new Date(iso) : iso;

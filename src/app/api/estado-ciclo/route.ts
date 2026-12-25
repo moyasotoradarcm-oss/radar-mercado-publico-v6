@@ -51,17 +51,20 @@ export async function GET() {
         }
       : null;
 
+  const info = ultimoCicloCompartido ?? estado.ultimoCiclo;
   return Response.json({
     ok: true,
     estadoCiclo: {
-      modoActivo: estado.modoActivo,
-      ultimoCiclo: estado.ultimoCiclo,
+      modoActivo: info?.modo ?? null,
+      ultimoCiclo: info,
       ultimoCicloCompartido,
-      estadoNube: estado.estadoNube?.estado ?? "desconocido",
+      estadoNube: ultimoCicloCompartido?.modo === "nube" ? "ok" : (estado.estadoNube?.estado ?? "desconocido"),
       detalleNube:
         ultimoCicloCompartido?.modo === "nube"
-          ? `La nube corrió el último ciclo: ${ultimoCicloCompartido.etiqueta} · hace ${ultimoCicloCompartido.minDesdeUltima} min`
-          : (estado.estadoNube?.detalle ?? "Sin información aún."),
+          ? `Último ciclo de la nube: ${ultimoCicloCompartido.etiqueta} · hace ${ultimoCicloCompartido.minDesdeUltima} min`
+          : (ultimoCicloCompartido
+              ? `Último ciclo LOCAL compartido: ${ultimoCicloCompartido.etiqueta} · hace ${ultimoCicloCompartido.minDesdeUltima} min`
+              : "Sin información aún."),
       ultimoResultadoMemoria: memoria,
     },
   });

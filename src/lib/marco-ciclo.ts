@@ -25,6 +25,12 @@ export function etiquetaOrigen(origen: string): string {
       return "Reloj automático del servidor";
     case "inicializacion_registro":
       return "Inicialización de registro";
+    case "toggle_alerta":
+      return "Activación/desactivación de regla";
+    case "nueva_alerta":
+      return "Nueva regla de alerta creada";
+    case "evaluacion_manual_alertas":
+      return "Evaluación manual de alertas";
     default:
       return origen;
   }
